@@ -1,0 +1,6 @@
+{
+  "name": "Aplikasi Kasir",
+  "description": "Aplikasi Kasir (Point of Sale) modern serbaguna terintegrasi Tripay.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

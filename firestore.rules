@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Generic payload helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Schema Validation for Product
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'sku', 'category', 'price', 'costPrice', 'stock'])
+        && data.keys().size() <= 9
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.sku is string && data.sku.size() <= 50
+        && data.category is string && data.category.size() <= 100
+        && data.price is number && data.price >= 0
+        && data.costPrice is number && data.costPrice >= 0
+        && data.stock is number && data.stock >= 0;
+    }
+
+    // Schema Validation for Transaction
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'invoiceNumber', 'timestamp', 'items', 'subtotal', 'total', 'paymentMethod', 'amountPaid', 'cashierName'])
+        && data.keys().size() <= 14
+        && data.id is string && data.id.size() <= 128
+        && data.invoiceNumber is string && data.invoiceNumber.size() <= 100
+        && data.timestamp is string && data.timestamp.size() <= 100
+        && data.items is list && data.items.size() <= 100
+        && data.subtotal is number && data.subtotal >= 0
+        && data.total is number && data.total >= 0
+        && data.paymentMethod is string && (data.paymentMethod == 'CASH' || data.paymentMethod == 'QRIS' || data.paymentMethod == 'DEBIT_CREDIT' || data.paymentMethod == 'TRIPAY')
+        && data.amountPaid is number && data.amountPaid >= 0
+        && data.cashierName is string && data.cashierName.size() <= 200;
+    }
+
+    // 2. Products collection rules
+    match /products/{productId} {
+      allow get: if isSignedIn() && isValidId(productId);
+      allow list: if isSignedIn();
+      
+      allow create: if isSignedIn() && isValidId(productId) && isValidProduct(incoming()) && incoming().id == productId;
+      
+      allow update: if isSignedIn() && isValidId(productId) && isValidProduct(incoming())
+                       && incoming().id == existing().id; // prevent editing id
+                       
+      allow delete: if isSignedIn() && isValidId(productId);
+    }
+
+    // 3. Transactions collection rules
+    match /transactions/{transactionId} {
+      allow get: if isSignedIn() && isValidId(transactionId);
+      allow list: if isSignedIn();
+      
+      allow create: if isSignedIn() && isValidId(transactionId) && isValidTransaction(incoming()) && incoming().id == transactionId;
+      
+      allow update: if isSignedIn() && isValidId(transactionId) && isValidTransaction(incoming())
+                       && incoming().id == existing().id; // prevent editing id
+                       
+      allow delete: if isSignedIn() && isValidId(transactionId);
+    }
+  }
+}

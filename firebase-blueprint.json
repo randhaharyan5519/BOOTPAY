@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Menu item available in the coffee shop registry",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique product identification string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Product label or coffee name"
+        },
+        "sku": {
+          "type": "string",
+          "description": "Barcode SKU classification string"
+        },
+        "category": {
+          "type": "string",
+          "description": "Coffee, Drink, Food, Cake, Snack or related category code"
+        },
+        "price": {
+          "type": "number",
+          "description": "Retail checkout price in Indonesian Rupiah"
+        },
+        "costPrice": {
+          "type": "number",
+          "description": "Production or modal wholesale cost in Indonesian Rupiah"
+        },
+        "stock": {
+          "type": "number",
+          "description": "Total items remaining on stock shelf"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional illustration image asset URL"
+        },
+        "color": {
+          "type": "string",
+          "description": "Aesthetic backing color classes for visual fallback placeholder"
+        }
+      },
+      "required": ["id", "name", "sku", "category", "price", "costPrice", "stock"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Receipt representation log documenting standard cashier purchases",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "invoiceNumber": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discountRate": {
+          "type": "number"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
+        "taxRate": {
+          "type": "number"
+        },
+        "taxAmount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["CASH", "QRIS", "DEBIT_CREDIT", "TRIPAY"]
+        },
+        "amountPaid": {
+          "type": "number"
+        },
+        "change": {
+          "type": "number"
+        },
+        "cashierName": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "invoiceNumber", "timestamp", "items", "subtotal", "total", "paymentMethod", "amountPaid", "cashierName"]
+    }
+  },
+  "firestore": {
+    "products/{productId}": {
+      "schema": "Product",
+      "description": "Available stock products list"
+    },
+    "transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "History of register transaction checkouts"
+    }
+  }
+}
